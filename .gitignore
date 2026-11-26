@@ -1,0 +1,17 @@
+# Python environment
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# RTL simulation and synthesis
+obj_dir/
+build/
+*.vcd
+*.fst
+
+# Generated outputs
+outputs/
+
+# IDE
+.vscode/
