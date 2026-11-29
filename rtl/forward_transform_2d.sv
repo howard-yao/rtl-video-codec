@@ -1,0 +1,48 @@
+module forward_transform_2d #(
+    parameter int IN_W = 9,
+    parameter int MID_W = IN_W + 3,
+    parameter int OUT_W = MID_W + 3
+)(
+    input logic signed [IN_W-1:0] x [0:3][0:3],
+    output logic signed [OUT_W-1:0] y [0:3][0:3]
+);
+
+    logic signed [MID_W-1:0] row_out [0:3][0:3];
+    logic signed [MID_W-1:0] col_in [0:3][0:3];
+    logic signed [OUT_W-1:0] col_out [0:3][0:3];
+
+    for(genvar i = 0; i < 4; i++) begin
+        forward_transform_1d #(
+            .IN_W(IN_W),
+            .OUT_W(MID_W)
+        ) row_transform
+        (
+            .x(x[i]),
+            .y(row_out[i])
+        );
+    end
+
+    // Transpose
+    for(genvar i = 0; i < 4; i++) begin
+        for(genvar j = 0; j < 4; j++) begin
+            assign col_in[i][j] = row_out[j][i];
+        end
+    end
+
+    for(genvar i = 0; i < 4; i++) begin
+        forward_transform_1d #(
+            .IN_W(MID_W),
+            .OUT_W(OUT_W)
+        ) col_transform
+        (
+            .x(col_in[i]),
+            .y(col_out[i])
+        );
+    end
+
+    for (genvar r = 0; r < 4; r++) begin : gen_output_row
+        for (genvar c = 0; c < 4; c++) begin : gen_output_col
+            assign y[r][c] = col_out[c][r];
+        end
+    end
+endmodule
