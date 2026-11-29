@@ -2,6 +2,9 @@ import cv2
 import numpy as np
 
 from codec.video import encode_video, decode_video
+from codec.bitstream import save_video, load_video
+
+from pathlib import Path
 
 
 def read_video(path, max_frames=30, width=160):
@@ -69,8 +72,8 @@ def psnr(original, reconstructed):
 def main():
     frames, fps = read_video(
         "assets/input.mp4",
-        max_frames=30,
-        width=160
+        max_frames=150,
+        width=640
     )
 
     qp = 24
@@ -80,9 +83,13 @@ def main():
 
     encoded = encode_video(frames, fps, qp, gop_size)
 
-    print("Decoding video...")
+    # Save the compressed bitstream
+    path = "assets/compressed.bin"
+    save_video(encoded, path)
 
-    decoded = decode_video(encoded)
+    # Decode independently from the file
+    loaded = load_video(path)
+    decoded = decode_video(loaded)
 
     for idx, (original, recon) in enumerate(zip(frames, decoded)):
         frame_type = "I" if idx % gop_size == 0 else "P"
@@ -98,6 +105,16 @@ def main():
 
     write_video("assets/original.mp4", frames, fps)
     write_video("assets/reconstructed.mp4", decoded, fps)
+    raw_size = sum(frame.nbytes for frame in frames)
+    compressed_size = Path(path).stat().st_size
+
+    ratio = raw_size / compressed_size
+    bpp = compressed_size * 8 / sum(frame.size for frame in frames)
+
+    print(f"Raw size:        {raw_size:,} bytes")
+    print(f"Compressed size: {compressed_size:,} bytes")
+    print(f"Compression:     {ratio:.2f}x")
+    print(f"Bits per pixel:  {bpp:.3f}")
 
 
 if __name__ == "__main__":

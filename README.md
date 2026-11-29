@@ -39,3 +39,63 @@ providing significant potential for entropy coding.
 source .venv/bin/activate
 python -m scripts.demo_intra
 ```
+
+## Video Compression Results
+
+The codec supports end-to-end grayscale video compression
+through I/P-frame encoding, SAD-based motion estimation,
+integer transforms, quantization, and entropy coding.
+
+The compressed bitstream can be independently decoded
+without access to the original video.
+
+### Compression Performance
+
+| Metric | Result |
+|---|---:|
+| Raw video size | 34,560,000 bytes |
+| Compressed bitstream size | 14,012,081 bytes |
+| Compression ratio | 2.47× |
+| Storage reduction | 59.46% |
+| Original bits per pixel | 8.000 |
+| Compressed bits per pixel | 3.244 |
+
+### Video Reconstruction
+
+[Original Video](assets/original.mp4) |
+[Reconstructed Video](assets/reconstructed.mp4)
+
+### Codec Pipeline
+
+```text
+Input Video
+    ↓
+Intra / Inter Prediction
+    ↓
+Integer Transform & Quantization
+    ↓
+Zigzag Scan & Run-Length Encoding
+    ↓
+Exp-Golomb Coding
+    ↓
+Compressed Binary Bitstream (.bin)
+    ↓
+Entropy Decoding
+    ↓
+Inverse Quantization & Transform
+    ↓
+Motion Compensation & Reconstruction
+    ↓
+Output Video
+```
+
+The current implementation uses a custom H.264-inspired
+bitstream format rather than a standard-compliant H.264
+bitstream.
+
+### Reproduce the Results
+
+```bash
+source .venv/bin/activate
+python -m scripts.demo_video
+```
