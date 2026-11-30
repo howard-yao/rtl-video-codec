@@ -94,7 +94,7 @@ def reconstruct_block(prediction, levels, qp):
 
     return reconstruct(prediction, residual)
 
-def encode_intra_frame(frame, qp):
+def encode_intra_frame(frame, qp, backend = None):
     # Extract 4 x 4 blocks from the frame
     frame = np.asarray(frame)
 
@@ -118,15 +118,37 @@ def encode_intra_frame(frame, qp):
 
             block = padded[y:y+B, x:x+B]
 
-            mode, prediction, residual = select_mode(block, recon, y, x)
+            if backend is None:
 
-            coeff = forward_transform(residual)
-            level = quantize(coeff, qp)
+                mode, prediction, residual = select_mode(block, recon, y, x)
+
+                coeff = forward_transform(residual)
+                level = quantize(coeff, qp)
+
+                reconstructed = reconstruct_block(prediction, level, qp)
+
+            else:
+                # Extract reconstructed neighboring pixels
+                top = recon[y-1, x:x+B] if y > 0 else None
+                left = recon[y:y+B, x-1] if x > 0 else None
+
+                # RTL block encoder
+                result = backend.encode_block(
+                    original=block,
+                    qp=qp,
+                    is_inter=False,
+                    top=top,
+                    left=left
+                )
+
+                mode = result.mode
+                level = result.levels
+                reconstructed = result.reconstructed
 
             modes[by, bx] = mode
             levels[by, bx] = level
 
-            recon[y:y+B, x:x+B] = reconstruct_block(prediction, level, qp)
+            recon[y:y+B, x:x+B] = reconstructed
 
     encoded = IntraFrame(
         shape = (h, w),

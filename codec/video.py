@@ -21,7 +21,7 @@ class EncodedVideo:
     frames: list
 
 "frames takes a list of images"
-def encode_video(frames, fps, qp, gop_size=10):
+def encode_video(frames, fps, qp, gop_size=10, backend=None):
     if len(frames) == 0:
         raise ValueError("Empty video")
 
@@ -33,19 +33,27 @@ def encode_video(frames, fps, qp, gop_size=10):
 
     for idx, frame in enumerate(frames):
 
-        # Insert an I-frame at the beginning of each GOP
         if idx % gop_size == 0:
-            encoded, recon = encode_intra_frame(frame, qp)
-
-        # Encode a P-frame using the previous reconstruction
-        else:
-            encoded, recon = encode_inter_frame(
-                frame, reference, qp
+            # I-frame encoding
+            encoded, recon = encode_intra_frame(
+                frame,
+                qp,
+                backend=backend
             )
 
+        else:
+            # P-frame encoding
+            encoded, recon = encode_inter_frame(
+                frame,
+                reference,
+                qp,
+                backend=backend
+            )
+
+        # Store encoded frame
         encoded_frames.append(encoded)
 
-        # Update the reference for the next frame
+        # Update reference for the next frame
         reference = recon
 
     return EncodedVideo(
