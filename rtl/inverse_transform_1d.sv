@@ -2,7 +2,7 @@ module inverse_transform_1d #(
     parameter int IN_W  = 17,
     parameter int OUT_W = IN_W + 2
 )(
-    input logic signed [IN_W-1:0] x [0:3],
+    input  logic signed [IN_W-1:0]  x [0:3],
     output logic signed [OUT_W-1:0] y [0:3]
 );
 

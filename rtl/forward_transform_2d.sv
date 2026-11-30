@@ -11,7 +11,8 @@ module forward_transform_2d #(
     logic signed [MID_W-1:0] col_in [0:3][0:3];
     logic signed [OUT_W-1:0] col_out [0:3][0:3];
 
-    for(genvar i = 0; i < 4; i++) begin
+    // Row transforms
+    for (genvar i = 0; i < 4; i++) begin : gen_row
         forward_transform_1d #(
             .IN_W(IN_W),
             .OUT_W(MID_W)
@@ -23,13 +24,14 @@ module forward_transform_2d #(
     end
 
     // Transpose
-    for(genvar i = 0; i < 4; i++) begin
-        for(genvar j = 0; j < 4; j++) begin
+    for (genvar i = 0; i < 4; i++) begin : gen_transpose_row
+        for (genvar j = 0; j < 4; j++) begin : gen_transpose_col
             assign col_in[i][j] = row_out[j][i];
         end
     end
 
-    for(genvar i = 0; i < 4; i++) begin
+    // Column transforms
+    for (genvar i = 0; i < 4; i++) begin : gen_col
         forward_transform_1d #(
             .IN_W(MID_W),
             .OUT_W(OUT_W)

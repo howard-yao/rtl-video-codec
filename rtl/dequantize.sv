@@ -9,8 +9,6 @@ module dequantize #(
 );
 
     localparam int V_W = 6;
-    localparam int PROD_W = IN_W + V_W;
-    localparam int SHIFT_W = PROD_W + 8;
 
     logic [3:0] k;
     logic [2:0] r;
@@ -77,20 +75,14 @@ module dequantize #(
             localparam int POS = (i % 2) + (j % 2);
 
             logic signed [V_W-1:0] v;
-            logic signed [PROD_W-1:0] product;
-            logic signed [SHIFT_W-1:0] shifted;
+            logic signed [OUT_W-1:0] product;
 
-            // Select scaling factor
             assign v = (POS == 0) ? v_ee :
-                       (POS == 1) ? v_mixed : v_oo;
+                    (POS == 1) ? v_mixed : v_oo;
 
-            // Multiply and scale
-            assign product = level[i][j] * v;
-            assign shifted = SHIFT_W'(product) <<< k;
+            assign product = OUT_W'(level[i][j]) * OUT_W'(v);
 
-            // Invalid QP produces zero
-            assign coeff[i][j] = (qp > 6'd51) ?
-                                '0 : OUT_W'(shifted);
+            assign coeff[i][j] = (qp > 6'd51) ? '0 : (product <<< k);
 
         end
     end
